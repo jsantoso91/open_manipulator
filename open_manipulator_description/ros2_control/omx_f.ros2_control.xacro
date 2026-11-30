@@ -28,6 +28,7 @@
             <param name="set_dynamixel_data_srv_name">dynamixel_hardware_interface/set_dxl_data</param>
             <param name="reboot_dxl_srv_name">dynamixel_hardware_interface/reboot_dxl</param>
             <param name="set_dxl_torque_srv_name">dynamixel_hardware_interface/set_dxl_torque</param>
+            <param name="use_fast_sync_read">false</param> 
           </xacro:unless>
         </hardware>
       </xacro:unless>
@@ -39,17 +40,17 @@
       </joint>
       <joint name="${prefix}joint2">
         <command_interface name="position"/>
-        <state_interface name="position"/>
+        <state_interface name="position"> <param name="initial_value">-0.815</param> </state_interface> 
         <state_interface name="velocity"/>
       </joint>
       <joint name="${prefix}joint3">
         <command_interface name="position"/>
-        <state_interface name="position"/>
+        <state_interface name="position"> <param name="initial_value">0.43</param> </state_interface> 
         <state_interface name="velocity"/>
       </joint>
       <joint name="${prefix}joint4">
         <command_interface name="position"/>
-        <state_interface name="position"/>
+        <state_interface name="position"> <param name="initial_value">1.284</param> </state_interface> 
         <state_interface name="velocity"/>
       </joint>
       <joint name="${prefix}joint5">
@@ -59,7 +60,7 @@
       </joint>
       <joint name="${prefix}gripper_joint_1">
         <command_interface name="position"/>
-        <state_interface name="position"/>
+        <state_interface name="position"> <param name="initial_value">1.74</param> </state_interface>
         <state_interface name="velocity"/>
       </joint>
       <xacro:if value="$(arg use_sim)">
@@ -81,9 +82,9 @@
         <param name="Drive Mode">4</param>
         <param name="Operating Mode">4</param>
         <param name="Return Delay Time">0</param>
-        <param name="Position P Gain">1000</param>
-        <param name="Position I Gain">0</param>
-        <param name="Position D Gain">1000</param>
+        <param name="Position P Gain">300</param> <!-- Prior Tuning: 1200 -->
+        <param name="Position I Gain">20</param> <!-- Prior Tuning:200 -->
+        <param name="Position D Gain">3600</param> <!-- Prior Tuning: 5000 -->
         <param name="Profile Velocity">50</param>
         <param name="Profile Acceleration">25</param>
       </gpio>
@@ -98,9 +99,9 @@
         <param name="Return Delay Time">0</param>
         <param name="Min Position Limit">830</param>
         <param name="Max Position Limit">3129</param>
-        <param name="Position P Gain">1000</param>
-        <param name="Position I Gain">0</param>
-        <param name="Position D Gain">1000</param>
+        <param name="Position P Gain">300</param> <!-- Prior Tuning: 1750 -->
+        <param name="Position I Gain">20</param> <!-- Prior Tuning: 500 -->
+        <param name="Position D Gain">3600</param> <!-- Prior Tuning: 7500 -->
         <param name="Profile Velocity">50</param>
         <param name="Profile Acceleration">25</param>
       </gpio>
@@ -115,9 +116,9 @@
         <param name="Return Delay Time">0</param>
         <param name="Min Position Limit">1024</param>
         <param name="Max Position Limit">3140</param>
-        <param name="Position P Gain">1000</param>
-        <param name="Position I Gain">0</param>
-        <param name="Position D Gain">1000</param>
+        <param name="Position P Gain">300</param> <!-- Prior Tuning: 1750 -->
+        <param name="Position I Gain">20</param> <!-- Prior Tuning: 500 -->
+        <param name="Position D Gain">3600</param> <!-- Prior Tuning: 15000 -->
         <param name="Profile Velocity">50</param>
         <param name="Profile Acceleration">25</param>
       </gpio>
@@ -132,9 +133,9 @@
         <param name="Return Delay Time">0</param>
         <param name="Min Position Limit">0</param>
         <param name="Max Position Limit">4095</param>
-        <param name="Position P Gain">1000</param>
-        <param name="Position I Gain">0</param>
-        <param name="Position D Gain">1000</param>
+        <param name="Position P Gain">300</param> <!-- Prior Tuning: 2000 -->
+        <param name="Position I Gain">20</param> <!-- Prior Tuning: 200 -->
+        <param name="Position D Gain">3600</param> <!-- Prior Tuning: 5000 -->
         <param name="Profile Velocity">50</param>
         <param name="Profile Acceleration">25</param>
       </gpio>
@@ -149,9 +150,9 @@
         <param name="Return Delay Time">0</param>
         <param name="Min Position Limit">0</param>
         <param name="Max Position Limit">4095</param>
-        <param name="Position P Gain">1000</param>
-        <param name="Position I Gain">0</param>
-        <param name="Position D Gain">1000</param>
+        <param name="Position P Gain">300</param> <!-- Prior Tuning: 1200 -->
+        <param name="Position I Gain">20</param> <!-- Prior Tuning: 200 -->
+        <param name="Position D Gain">3600</param> <!-- Prior Tuning: 1250 -->
         <param name="Profile Velocity">50</param>
         <param name="Profile Acceleration">25</param>
       </gpio>

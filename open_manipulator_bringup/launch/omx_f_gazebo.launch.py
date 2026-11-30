@@ -46,6 +46,8 @@ def generate_launch_description():
     gazebo_resource_path = SetEnvironmentVariable(
         name='GZ_SIM_RESOURCE_PATH',
         value=[
+            os.environ.get('GZ_SIM_RESOURCE_PATH', ''),
+            ':',
             os.path.join(open_manipulator_bringup_path, 'worlds'),
             ':' + str(Path(open_manipulator_description_path).parent.resolve()),
         ],
@@ -53,9 +55,16 @@ def generate_launch_description():
 
     arguments = LaunchDescription([
         DeclareLaunchArgument(
-            'world', default_value='empty_world', description='Gz sim World'
+            'world', default_value='empty_world'
+                , description='Gz sim World'
+        ),
+        DeclareLaunchArgument(
+            'log_level', default_value='ERROR',
+            description='Log level',
         ),
     ])
+
+    log_level = LaunchConfiguration('log_level')
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
@@ -85,6 +94,7 @@ def generate_launch_description():
         executable='robot_state_publisher',
         output='screen',
         parameters=[params],
+        ros_arguments=['--log-level', log_level]
     )
 
     gz_spawn_entity = Node(
@@ -113,6 +123,7 @@ def generate_launch_description():
             '-use_sim',
             'true',
         ],
+        ros_arguments=['--log-level', log_level]
     )
 
     # Controller spawner nodes
@@ -125,6 +136,7 @@ def generate_launch_description():
             '/controller_manager',
         ],
         output='screen',
+        ros_arguments=['--log-level', log_level]
     )
 
     arm_controller_spawner = Node(
@@ -132,6 +144,7 @@ def generate_launch_description():
         executable='spawner',
         arguments=['arm_controller'],
         output='screen',
+        ros_arguments=['--log-level', log_level]
     )
 
     gripper_controller_spawner = Node(
@@ -139,6 +152,7 @@ def generate_launch_description():
         executable='spawner',
         arguments=['gripper_controller'],
         output='screen',
+        ros_arguments=['--log-level', log_level]
     )
 
     bridge = Node(
@@ -146,6 +160,7 @@ def generate_launch_description():
         executable='parameter_bridge',
         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
         output='screen',
+        ros_arguments=['--log-level', log_level]
     )
 
     # rviz_config_file = os.path.join(

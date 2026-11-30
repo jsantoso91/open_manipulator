@@ -17,7 +17,7 @@ moveit_simple_controller_manager:
       - joint4
       - joint5
   gripper_controller:
-    type: GripperCommand
+    type: ParallelGripperCommand
     action_ns: gripper_cmd
     joints:
       - gripper_joint_1

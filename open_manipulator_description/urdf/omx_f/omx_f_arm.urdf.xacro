@@ -69,7 +69,7 @@
          <child link="${prefix}link2" />
          <origin xyz="0 0 0.0635" rpy="0 0 0" />
          <axis xyz="0 1 0" />
-         <limit velocity="4.8" effort="1000" lower="${-pi*2.0}" upper="${pi*2.0}" />
+         <limit velocity="4.8" effort="1000" lower="${-pi*0.75}" upper="${pi*0.75}" />
          <dynamics damping="0.1" />
       </joint>
       <link name="${prefix}link2" >
@@ -104,7 +104,7 @@
          <child link="${prefix}link3" />
           <origin xyz="0.0415 0 0.11315" rpy="0 0 0" />
          <axis xyz="0 1 0" />
-         <limit velocity="4.8" effort="1000" lower="${-pi*2.0}" upper="${pi*2.0}" />
+         <limit velocity="4.8" effort="1000" lower="${-pi*0.5}" upper="${pi*0.5}" />
          <dynamics damping="0.1" />
       </joint>
       <link name="${prefix}link3" >
@@ -139,7 +139,7 @@
          <child link="${prefix}link4" />
          <origin xyz="0.162 0 0" rpy="0 0 0" />
          <axis xyz="0 1 0" />
-         <limit velocity="4.8" effort="1000" lower="${-pi*2.0}" upper="${pi*2.0}" />
+         <limit velocity="4.8" effort="1000" lower="${-pi*0.75}" upper="${pi*0.75}" />
          <dynamics damping="0.1" />
       </joint>
       <link name="${prefix}link4" >
@@ -204,12 +204,16 @@
             izz="7.180629100e-06" />
          </inertial>
       </link>
+      <!-- <gazebo reference='${prefix}link5'>
+         <mu1>5000.0</mu1>
+         <mu2>5000.0</mu2>
+      </gazebo> -->
       <joint name="${prefix}gripper_joint_1" type="revolute">
          <parent link="${prefix}link5" />
          <child link="${prefix}link6" />
          <origin xyz="0.0295 0.0075 0" rpy="0 0 0" />
          <axis xyz="0 0 1" />
-         <limit velocity="4.8" effort="1000" lower="${-pi*2.0}" upper="${pi*2.0}" />
+         <limit velocity="4.8" effort="0.5" lower="${-pi*2.0}" upper="${pi*2.0}" />
          <dynamics damping="0.1" />
       </joint>
       <link name="${prefix}link6" >
@@ -244,7 +248,7 @@
          <child link="${prefix}link7" />
          <origin xyz="0.0295 -0.0108 0" rpy="0 0 0" />
          <axis xyz="0 0 1" />
-         <limit velocity="4.8" effort="1000" lower="${-pi*2.0}" upper="${pi*2.0}" />
+         <limit velocity="4.8" effort="0.5" lower="${-pi*2.0}" upper="${pi*2.0}" />
          <dynamics damping="0.1" />
          <mimic joint="${prefix}gripper_joint_1" multiplier="-1"/>
       </joint>
@@ -275,5 +279,62 @@
             izz="4.694188100e-06" />
          </inertial>
       </link>
+
+      <joint name="camera_joint" type="fixed">
+         <parent link="${prefix}link5"/>
+         <child link="camera_link"/>
+         <origin xyz="0.029 0 0.052" rpy="0 0.665 0"/>
+      </joint>
+
+      <link name="camera_link">
+         <visual>
+            <geometry>
+            <box size="0.010 0.032 0.032"/>
+            </geometry>
+         </visual>
+         <collision>
+            <geometry>
+            <box size="0.010 0.032 0.032"/>
+            </geometry>
+         </collision>
+         <inertial>
+            <mass value="0.1"/>
+            <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+         </inertial>
+      </link>
+
+      <link name="camera_link_optical"/>
+
+      <joint name="camera_optical_joint" type="fixed">
+         <parent link="camera_link"/>
+         <child link="camera_link_optical"/>
+         <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+      </joint>
+
+      <gazebo reference="camera_link">
+         <sensor name="camera" type="camera">
+            <!-- <pose>0.0255 0 0 0 0 0</pose> -->
+            <pose>0 0 0 0 0 0</pose>
+            <always_on>true</always_on>
+            <update_rate>5</update_rate>
+            <visualize>false</visualize>
+            <topic>camera/image_raw</topic>
+            <gz_frame_id>camera_link_optical</gz_frame_id>
+            <camera name="my_camera_name">
+            <camera_info_topic>camera/camera_info</camera_info_topic>
+            <horizontal_fov>1.119</horizontal_fov>
+            <image>
+               <width>1280</width>
+               <height>960</height>
+               <format>R8G8B8</format>
+            </image>
+            <clip>
+               <near>0.03</near>
+               <far>5</far>
+            </clip>
+            </camera>
+         </sensor>
+      </gazebo>
+
    </xacro:macro>
 </robot>

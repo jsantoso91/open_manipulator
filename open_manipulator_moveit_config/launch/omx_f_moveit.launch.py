@@ -18,6 +18,7 @@
 
 import os
 from pathlib import Path
+from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -25,6 +26,7 @@ from launch.conditions import IfCondition
 from launch.substitutions import (
     LaunchConfiguration,
     PathJoinSubstitution,
+    AndSubstitution,
 )
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -39,7 +41,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'use_sim',
-            default_value='false',
+            default_value='true',
             description='Whether to use simulation time',
         ),
         DeclareLaunchArgument(
@@ -52,12 +54,19 @@ def generate_launch_description():
             default_value='true',
             description='Whether to publish robot description semantic',
         ),
+        DeclareLaunchArgument(
+            'log_level',
+            default_value='info',
+            description='Log level',
+        ),
     ]
 
     start_rviz = LaunchConfiguration('start_rviz')
     use_sim = LaunchConfiguration('use_sim')
     warehouse_sqlite_path = LaunchConfiguration('warehouse_sqlite_path')
     publish_robot_description_semantic = LaunchConfiguration('publish_robot_description_semantic')
+    log_level = LaunchConfiguration('log_level')
+
 
     moveit_config = (
         MoveItConfigsBuilder(
@@ -77,10 +86,24 @@ def generate_launch_description():
         'warehouse_host': warehouse_sqlite_path,
     }
 
+    trajectory_execution = {
+        "allow_trajectory_execution": True,
+        "moveit_manage_controllers": False,
+        "execution_duration_monitoring": False,
+        "trajectory_execution.allowed_execution_duration_scaling": 5.0,
+        "trajectory_execution.allowed_goal_duration_margin": 2.0,
+        "trajectory_execution.allowed_start_tolerance": 0.1,
+    }
+
+    move_group_capabilities = {
+        "capabilities": "move_group/ExecuteTaskSolutionCapability"
+    }
+
     move_group_node = Node(
         package='moveit_ros_move_group',
         executable='move_group',
         output='screen',
+        ros_arguments=['--log-level', log_level],
         parameters=[
             moveit_config.to_dict(),
             warehouse_ros_config,
@@ -88,19 +111,23 @@ def generate_launch_description():
                 'use_sim_time': use_sim,
                 'publish_robot_description_semantic': publish_robot_description_semantic,
             },
+            trajectory_execution,
+            move_group_capabilities,
         ],
     )
 
     rviz_config_file = PathJoinSubstitution(
-        [FindPackageShare('open_manipulator_moveit_config'), 'config', 'moveit.rviz']
+        [FindPackageShare('open_manipulator_moveit_config'), 'config', 'moveit2.rviz']
     )
+    use_sim_and_start_rviz = AndSubstitution(use_sim, start_rviz)
     rviz_node = Node(
         package='rviz2',
-        condition=IfCondition(start_rviz),
+        condition=IfCondition(use_sim_and_start_rviz),
         executable='rviz2',
-        name='rviz2_moveit',
         output='log',
         arguments=['-d', rviz_config_file],
+        ros_arguments=['--log-level', log_level,
+                       '--remap', 'rviz:__name:=rviz2_moveit_sim'],
         parameters=[
             moveit_config.robot_description,
             moveit_config.robot_description_semantic,
