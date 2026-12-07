@@ -41,7 +41,7 @@
       joint: gripper_joint_1
       allow_stalling: true
       stalled_velocity_threshold: 0.001 # 0.005
-      goal_tolerance: 0.025 # 0.02
+      goal_tolerance: 0.035 # 0.02
       max_effort: 0.5
       stall_timeout: 1.0 # 0.5
 
